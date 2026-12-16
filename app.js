@@ -296,6 +296,53 @@
     return copy;
   }
 
+  function questionKind(item) {
+    const question = item.question.toLowerCase();
+    if (/qachon|qaysi yilda|qaysi yil/.test(question)) return "date";
+    if (/\bkim\b|kimlar|muallif|asosch|sarkarda|hukmdor|alloma|shoir|olim/.test(question)) return "person";
+    if (/qaysi shahar|qayer|qaysi hudud|qaysi daryo|qaysi viloyat|poytaxt|markazi|qaysi mamlakat/.test(question)) return "place";
+    if (/qaysi asar|qaysi kitob|qaysi nom bilan/.test(question)) return "work";
+    if (/qaysi davlat|qaysi sulola|qaysi xonlik|qaysi qabila|qaysi xalq/.test(question)) return "entity";
+    return "topic";
+  }
+
+  function isGiveaway(text) {
+    return /\bfaqat\b|okean|dengiz|amerika|avstraliya|skandinaviya|yaponiya|qutb|fabrika|sanoat inqilobi|aeroport|metro bekat|aviats|samolyot|avtomobil|radioelektron|kosmik|kit ov|parlament|temiryo‘l vokzali|elektr stans|qit’alararo havo|zamonaviy transport|bir yilda yakunlangan|bitta jang natijasi|butunlay taqiqlangan|barcha davlatlarning/i.test(text);
+  }
+
+  function answerOptions(item) {
+    const correct = item.options[Number(item.answerIndex)];
+    const kind = questionKind(item);
+    const topic = topicFor(item);
+    const sameTopic = [];
+    const sameGrade = [];
+    bank.forEach((candidate) => {
+      if (candidate === item || Number(candidate.grade) !== Number(item.grade) || questionKind(candidate) !== kind) return;
+      const answer = candidate.options[Number(candidate.answerIndex)];
+      if (!answer || answer === correct || isGiveaway(answer)) return;
+      if (topicFor(candidate) === topic) sameTopic.push(answer);
+      else sameGrade.push(answer);
+    });
+    const handWritten = item.options.filter((option, index) => index !== Number(item.answerIndex) && !isGiveaway(option));
+    const anyGradeAnswer = bank
+      .filter((candidate) => Number(candidate.grade) === Number(item.grade) && candidate !== item)
+      .map((candidate) => candidate.options[Number(candidate.answerIndex)])
+      .filter((answer) => answer && answer !== correct && !isGiveaway(answer));
+    const distractors = [];
+    const addFrom = (pool) => {
+      for (const option of shuffle([...new Set(pool)])) {
+        if (option === correct || isGiveaway(option) || distractors.includes(option)) continue;
+        distractors.push(option);
+        if (distractors.length === 3) return;
+      }
+    };
+    addFrom(sameTopic);
+    addFrom(sameGrade);
+    addFrom(handWritten);
+    addFrom(anyGradeAnswer);
+    return shuffle([{ text: correct, correct: true }, ...distractors.slice(0, 3).map((text) => ({ text, correct: false }))]);
+  }
+
   function getTimeLimit() {
     if (timerSelect.value === "none") return null;
     if (timerSelect.value === "custom") {
@@ -314,7 +361,7 @@
     activeQuestions = pool.slice(0, requested).map((item) => ({
       ...item,
       displayTopic: topicFor(item),
-      options: shuffle(item.options.map((text, index) => ({ text, correct: index === Number(item.answerIndex) })))
+      options: answerOptions(item)
     }));
     currentIndex = 0;
     score = 0;
