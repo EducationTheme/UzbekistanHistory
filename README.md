@@ -2,10 +2,6 @@
 
 GitHub Pages uchun oddiy statik sayt. Server yoki kutubxona o‘rnatish shart emas.
 
-## Ishga tushirish
-
-`index.html` faylini brauzerda oching. GitHub Pages’da esa repozitoriy sozlamalaridan **Pages** bo‘limida `main` branch va `/ (root)` ni tanlang.
-
 ## Savollar formati
 
 Savollar `questions.js` ichidagi `window.QUESTION_BANK` ro‘yxatida saqlanadi:
