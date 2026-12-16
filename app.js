@@ -299,6 +299,7 @@
   function questionKind(item) {
     const question = item.question.toLowerCase();
     if (/qachon|qaysi yilda|qaysi yil/.test(question)) return "date";
+    if (/kimlar|qaysi guruh|qaysi tabaqa|qanday kasb/.test(question)) return "group";
     if (/\bkim\b|kimlar|muallif|asosch|sarkarda|hukmdor|alloma|shoir|olim/.test(question)) return "person";
     if (/qaysi shahar|qayer|qaysi hudud|qaysi daryo|qaysi viloyat|poytaxt|markazi|qaysi mamlakat/.test(question)) return "place";
     if (/qaysi asar|qaysi kitob|qaysi nom bilan/.test(question)) return "work";
@@ -315,19 +316,14 @@
     const kind = questionKind(item);
     const topic = topicFor(item);
     const sameTopic = [];
-    const sameGrade = [];
     bank.forEach((candidate) => {
       if (candidate === item || Number(candidate.grade) !== Number(item.grade) || questionKind(candidate) !== kind) return;
       const answer = candidate.options[Number(candidate.answerIndex)];
       if (!answer || answer === correct || isGiveaway(answer)) return;
       if (topicFor(candidate) === topic) sameTopic.push(answer);
-      else sameGrade.push(answer);
     });
-    const handWritten = item.options.filter((option, index) => index !== Number(item.answerIndex) && !isGiveaway(option));
-    const anyGradeAnswer = bank
-      .filter((candidate) => Number(candidate.grade) === Number(item.grade) && candidate !== item)
-      .map((candidate) => candidate.options[Number(candidate.answerIndex)])
-      .filter((answer) => answer && answer !== correct && !isGiveaway(answer));
+    const handWritten = item.options.filter((option, index) => index !== Number(item.answerIndex));
+    const closeHandWritten = handWritten.filter((option) => !isGiveaway(option));
     const distractors = [];
     const addFrom = (pool) => {
       for (const option of shuffle([...new Set(pool)])) {
@@ -336,10 +332,18 @@
         if (distractors.length === 3) return;
       }
     };
+    const addFallback = (pool) => {
+      for (const raw of pool) {
+        const option = raw.replace(/\bfaqat\b/gi, "").replace(/\s+/g, " ").trim();
+        if (!option || option === correct || /\bfaqat\b/i.test(option) || distractors.includes(option)) continue;
+        distractors.push(option);
+        if (distractors.length === 3) return;
+      }
+    };
+    addFrom(closeHandWritten);
     addFrom(sameTopic);
-    addFrom(sameGrade);
-    addFrom(handWritten);
-    addFrom(anyGradeAnswer);
+    // Preserve four answers even when this topic has too few matching alternatives.
+    addFallback(handWritten);
     return shuffle([{ text: correct, correct: true }, ...distractors.slice(0, 3).map((text) => ({ text, correct: false }))]);
   }
 
