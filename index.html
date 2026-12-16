@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="uz-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <meta name="description" content="7–9-sinflar uchun O‘zbekiston tarixi bo‘yicha mavzuli testlar.">
+  <title>O‘zbekiston tarixi — testlar</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="questions.js" defer></script>
+  <script src="extra_questions.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Bosh sahifa" id="homeLink"><span class="brand-mark">T</span><span>Tarix testi</span></a>
+    <span class="top-note">7–9-sinflar · O‘zbekiston tarixi</span>
+    <details class="theme-menu" id="themeMenu">
+      <summary id="themeMenuSummary">Ranglar</summary>
+      <div class="theme-panel">
+        <label class="field theme-field">
+          <span>Sayt ko‘rinishi</span>
+          <select id="themeSelect">
+            <option value="light">Yorug‘</option>
+            <option value="dark">Qorong‘i</option>
+            <option value="blue">Ko‘k</option>
+            <option value="sand">Qum rang</option>
+            <option value="custom">Maxsus ranglar</option>
+          </select>
+        </label>
+        <div id="customThemeFields" class="custom-theme-fields" hidden>
+          <label class="color-field"><span>Sahifa</span><input id="customCanvas" type="color" value="#f1f2f7"></label>
+          <label class="color-field"><span>Kartalar</span><input id="customPaper" type="color" value="#ffffff"></label>
+          <label class="color-field"><span>Asosiy rang</span><input id="customAccent" type="color" value="#6558c7"></label>
+          <label class="color-field"><span>Matn</span><input id="customText" type="color" value="#202033"></label>
+          <button id="resetCustomTheme" class="theme-reset" type="button">Maxsus ranglarni tiklash</button>
+        </div>
+      </div>
+    </details>
+  </header>
+
+  <main class="shell">
+    <section id="homeView" class="view">
+      <div class="intro">
+        <p class="eyebrow">BILIMINGIZNI SINAB KO‘RING</p>
+        <h1>O‘zbekiston tarixi</h1>
+        <p class="intro-copy">Sinfni tanlang, mavzuni belgilang va testni boshlang.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Qaysi sinf?</h2>
+        <div class="grade-grid" id="gradeGrid" role="group" aria-label="Sinfni tanlang"></div>
+        <div id="setup" class="setup" hidden>
+          <div class="field topic-field">
+            <span>Mavzu</span>
+            <details id="topicDetails" class="topic-details">
+              <summary id="topicSummary">Barcha mavzular</summary>
+              <div id="topicPicker" class="topic-picker" role="group" aria-label="Mavzuni tanlang"></div>
+            </details>
+          </div>
+          <label class="field">
+            <span>Savollar soni</span>
+            <select id="countSelect">
+              <option value="10">10 ta</option>
+              <option value="20">20 ta</option>
+              <option value="30">30 ta</option>
+              <option value="50">50 ta</option>
+              <option value="100">100 ta</option>
+              <option value="all">Barcha savollar</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Test vaqti</span>
+            <select id="timerSelect">
+              <option value="15">15 daqiqa</option>
+              <option value="30" selected>30 daqiqa</option>
+              <option value="60">1 soat</option>
+              <option value="120">2 soat</option>
+              <option value="none">Cheklovsiz</option>
+              <option value="custom">Boshqa vaqt</option>
+            </select>
+          </label>
+          <label id="customTimeField" class="field" hidden>
+            <span>Vaqt (daqiqada)</span>
+            <input id="customMinutes" type="number" inputmode="numeric" min="1" max="180" value="45">
+          </label>
+          <button id="startButton" class="button button-primary" type="button">Testni boshlash</button>
+          <p id="availableCount" class="hint" aria-live="polite"></p>
+        </div>
+        <p id="emptyMessage" class="empty-message" hidden>Bu sinf uchun testlar hali qo‘shilmagan.</p>
+      </div>
+
+      <p class="footnote">7–9-sinflar uchun tasodifiy savollar. Xato javoblarning izohi test yakunida ko‘rsatiladi.</p>
+    </section>
+
+    <section id="quizView" class="view" hidden>
+      <div class="quiz-head">
+        <button id="exitButton" class="text-button" type="button">← Sinf tanlash</button>
+        <span id="quizLabel" class="quiz-label"></span>
+        <span id="timerBox" class="timer-box" role="timer" aria-live="off">30:00</span>
+      </div>
+      <div class="progress-row"><span id="progressText"></span><span id="scoreText"></span></div>
+      <div class="progress-track" aria-hidden="true"><div id="progressBar" class="progress-bar"></div></div>
+      <article class="question-card">
+        <p id="topicLabel" class="eyebrow"></p>
+        <h2 id="questionText"></h2>
+        <div id="answerList" class="answer-list" role="group" aria-label="Javob variantlari"></div>
+        <div id="feedback" class="feedback" aria-live="polite" hidden></div>
+        <div class="quiz-actions"><button id="nextButton" class="button button-primary" type="button" hidden>Keyingi savol</button></div>
+      </article>
+    </section>
+
+    <section id="resultView" class="view" hidden>
+      <div class="result-card">
+        <p class="eyebrow">TEST YAKUNLANDI</p>
+        <h1>Natijangiz</h1>
+        <p id="resultScore" class="result-score"></p>
+        <p id="elapsedTime" class="elapsed-time"></p>
+        <p id="resultMessage" class="intro-copy"></p>
+        <div id="reviewList" class="review-list"></div>
+        <div class="result-actions">
+          <button id="retryButton" class="button button-primary" type="button">Qayta ishlash</button>
+          <button id="homeButton" class="button button-secondary" type="button">Sinfni tanlash</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">O‘zbekiston tarixi bo‘yicha mustaqil mashq</footer>
+</body>
+</html>
